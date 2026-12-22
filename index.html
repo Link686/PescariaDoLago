@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pescaria do Lago 3D</title>
+  <meta name="description" content="Jogo de pesca 3D no navegador, com controle, tela dividida para até 4 jogadores, loja e ranking.">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="huds"></div>
+  <div id="rankMini" class="hidden"></div>
+  <div id="overviewLabel" class="hidden">Vista do lago</div>
+  <div id="toast"></div>
+
+  <!-- Lobby / tela inicial -->
+  <div id="lobby" class="overlay">
+    <div class="box wide">
+      <h1>🎣 Pescaria do Lago</h1>
+      <p class="sub">Lance, provoque, fisgue no tempo certo e vença o peixe na luta. Até 4 jogadores em tela dividida!</p>
+      <div id="slots"></div>
+      <div class="row">
+        <button id="kbJoin">Entrar com teclado</button>
+        <button id="startBtn" class="primary">Começar</button>
+      </div>
+      <div class="cols">
+        <div>
+          <h3>Como pescar</h3>
+          <ul class="tips">
+            <li>🎯 <b>Lance</b>: segure, leve o círculo com o analógico para onde quiser e solte.</li>
+            <li>🐟 <b>Atraia</b>: a câmera vai para a isca; desvie-a para os lados com o analógico enquanto recolhe. Uns peixes rondam a isca (um puxão provoca o ataque), outros atacam de uma vez. Cada peixe gosta de um jeito: parada, lenta, rápida ou puxões.</li>
+            <li>❗ <b>Fisgue</b> quando aparecer o <b>!</b> com o botão grande. O <b>?</b> é só beliscada: espere.</li>
+            <li>➡️ <b>Lute</b>: empurre o analógico <b>para onde o peixe está indo</b> (siga a seta). Solte quando ele saltar. Quando ele <b>cansar</b>, aparece o botão de <b>recolher</b>.</li>
+            <li>🏪 Ganhe 💰 e compre ou alugue varas e iscas na loja.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>🏆 Ranking — maiores peixes</h3>
+          <div id="titleRanking"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pausa -->
+  <div id="pause" class="overlay hidden">
+    <div class="box">
+      <h2>Pausa</h2>
+      <div class="col-btns">
+        <button id="resumeBtn" class="primary">Continuar (ESC / Start / A)</button>
+        <button id="bookBtn">Caderno e ranking (R / Select)</button>
+        <button id="musicBtn">Música</button>
+        <button id="sfxBtn">Efeitos</button>
+        <button id="menuBtn">Voltar ao menu (TAB / Y)</button>
+      </div>
+      <h3>Controles</h3>
+      <table class="ctl">
+        <tr><th></th><th>Teclado + mouse</th><th>Controle (Xbox / PlayStation / Switch)</th></tr>
+        <tr><td>Andar</td><td>W A S D</td><td>Analógico esquerdo</td></tr>
+        <tr><td>Correr (segurar)</td><td>Shift</td><td>B · ○ · A ou clicar o analógico esquerdo</td></tr>
+        <tr><td>Câmera / mirar</td><td>Mouse (clique na tela) ou setas</td><td>Analógico direito</td></tr>
+        <tr><td>Lançar (segurar e soltar)</td><td>Espaço / clique</td><td>RT · R2 · ZR (ou A · ✕ · B)</td></tr>
+        <tr><td>Recolher (na luta: quando o peixe cansar)</td><td>Espaço (Shift = devagar)</td><td>RT · R2 · ZR (analógico = velocidade)</td></tr>
+        <tr><td>Puxar a vara / FISGAR</td><td>F, S ou clique direito</td><td>X · □ · Y, ombros, ou puxar o analógico para trás</td></tr>
+        <tr><td>Vara na luta</td><td>W A S D (siga a seta)</td><td>Analógico esquerdo (siga a seta)</td></tr>
+        <tr><td>Trocar isca</td><td>Tab</td><td>Y · △ · X</td></tr>
+        <tr><td>Loja (perto da barraca)</td><td>E</td><td>A · ✕ · B</td></tr>
+        <tr><td>Recolher tudo / voltar</td><td>Q</td><td>B · ○ · A</td></tr>
+        <tr><td>Caderno · Pausa</td><td>R · Esc</td><td>Select · Start</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Caderno -->
+  <div id="book" class="overlay hidden">
+    <div class="box wide">
+      <h2>📒 Caderno do Pescador</h2>
+      <div id="bookTotal" class="sub"></div>
+      <div id="bookSpecies"></div>
+      <h3>🏆 Ranking dos maiores peixes</h3>
+      <div id="bookRanking"></div>
+      <div class="row"><button id="bookClose" class="primary">Fechar (R / Select / B)</button></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
