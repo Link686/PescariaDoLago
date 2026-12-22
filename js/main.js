@@ -56,8 +56,11 @@ spawnFish(SPECIES.find(s => s.legendary));
 // ------------------------------------------------------------ Lobby
 const slots = [null, null, null, null]; // { src, name }
 const savedNames = JSON.parse(localStorage.getItem('pdl-names') || '[]');
+// celular/tablet: 1 jogador com controles na tela
+const MOBILE = game.devices.isTouch;
+if (MOBILE) { document.body.classList.add('mobile'); document.querySelector('#lobby .sub').textContent = 'Lance, provoque, fisgue no tempo certo e vença o peixe na luta. Gire o celular deitado e use os controles na tela.'; slots[0] = { src: { kind: 'touch' }, name: savedNames[0] || 'Jogador 1' }; }
 
-function srcEq(a, b) { return a && b && a.kind === b.kind && (a.kind === 'kb' || a.index === b.index); }
+function srcEq(a, b) { return a && b && a.kind === b.kind && (a.kind === 'kb' || a.kind === 'touch' || a.index === b.index); }
 function renderLobby() {
   const el = $('slots');
   el.innerHTML = slots.map((s, i) => {
@@ -65,7 +68,7 @@ function renderLobby() {
     if (!s) return `<div class="slot empty" style="--pc:${c}"><div class="snum">J${i + 1}</div><div class="sjoin">🎮 aperte qualquer botão<br>⌨️ ou ENTER</div></div>`;
     const prof = game.records.profile(s.name);
     const t = game.devices.typeOf(s.src);
-    const dev = s.src.kind === 'kb' ? '⌨️ Teclado + mouse' : `🎮 ${PAD_NAMES[t]} ${key(t, 'cast')} ${key(t, 'pull')}`;
+    const dev = s.src.kind === 'touch' ? '📱 Controles na tela' : s.src.kind === 'kb' ? '⌨️ Teclado + mouse' : `🎮 ${PAD_NAMES[t]} ${key(t, 'cast')} ${key(t, 'pull')}`;
     return `<div class="slot" style="--pc:${c}"><div class="snum">J${i + 1}</div>
       <input class="sname" data-i="${i}" maxlength="14" value="${escapeHtml(s.name)}">
       <div class="sdev">${dev}</div><div class="smoney">💰 ${prof.money} · recorde ${prof.best ? fmtCm(prof.best) : '—'}</div>
@@ -76,7 +79,7 @@ function renderLobby() {
   });
   const n = slots.filter(Boolean).length;
   $('startBtn').disabled = n === 0;
-  $('startBtn').textContent = n ? `Começar (${n} jogador${n > 1 ? 'es' : ''}) — START / ENTER` : 'Entre com pelo menos 1 jogador';
+  $('startBtn').textContent = MOBILE ? '▶ Jogar' : n ? `Começar (${n} jogador${n > 1 ? 'es' : ''}) — START / ENTER` : 'Entre com pelo menos 1 jogador';
 }
 function saveNames() { localStorage.setItem('pdl-names', JSON.stringify(slots.map((s, i) => (s ? s.name : savedNames[i] || '')))); }
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -107,7 +110,11 @@ function lobbyUpdate() {
 }
 
 $('startBtn').addEventListener('click', () => {
-  if (!slots.some(Boolean)) { slots[0] = { src: { kind: 'kb' }, name: savedNames[0] || 'Jogador 1' }; }
+  if (!slots.some(Boolean)) { slots[0] = { src: { kind: MOBILE ? 'touch' : 'kb' }, name: savedNames[0] || 'Jogador 1' }; }
+  if (MOBILE) { // tela cheia e paisagem, quando o navegador permitir
+    const el = document.documentElement;
+    Promise.resolve(el.requestFullscreen?.({ navigationUI: 'hide' })).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  }
   startGame();
 });
 $('kbJoin').addEventListener('click', () => {
@@ -125,6 +132,8 @@ function startGame() {
   $('lobby').classList.add('hidden');
   game.state = 'play';
   game.devices.pointerLockWanted = game.anglers.some(a => a.src.kind === 'kb');
+  game.devices.setTouchVisible(game.anglers.some(a => a.src.kind === 'touch'));
+  document.body.classList.add('playing');
   layout();
   renderRankingMini();
   game.anglers.forEach(a => a.msg('Boa pescaria!', 2.5, 'good'));
@@ -136,6 +145,8 @@ function backToLobby() {
   closeOverlay();
   game.state = 'lobby';
   game.devices.pointerLockWanted = false;
+  game.devices.setTouchVisible(false);
+  document.body.classList.remove('playing');
   if (document.pointerLockElement) document.exitPointerLock();
   $('lobby').classList.remove('hidden');
   renderLobby(); renderRankingTitle();

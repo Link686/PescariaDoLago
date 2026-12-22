@@ -275,7 +275,7 @@ export class Angler {
     m.pos.y += (groundHeight(m.pos.x, m.pos.z) - m.pos.y) * Math.min(1, dt * 12);
     if (st.swap) this.cycleLure();
     if (st.interact && this.nearShop()) { this.openShop(); return; }
-    if (st.castPressed && !(this.src.kind === 'pad' && this.nearShop() && st.interact)) { this.mode = 'charging'; this.chargeT = 0; this.startAim(); }
+    if (st.castPressed && !(this.src.kind !== 'kb' && this.nearShop() && st.interact)) { this.mode = 'charging'; this.chargeT = 0; this.startAim(); }
   }
 
   castDist(power) { return 4 + power * (20 + this.rod().cast * 0.6); }

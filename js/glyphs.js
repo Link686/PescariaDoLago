@@ -24,8 +24,13 @@ const ACTIONS = {
   run: { pad: 1, kb: 'Shift' },
 };
 
+// rótulos dos botões da tela de toque
+const TOUCH = { cast: '🎣', reel: '🎣', pull: 'Fisgar', cancel: '✕', swap: 'Isca', interact: '🎣', confirm: '🎣', alt: 'Fisgar', back: '✕',
+  pause: '⏸', book: '📖', move: 'Analógico', camera: 'Arrastar', rod: 'Analógico', run: 'Correr' };
+
 export function key(type, action, big = false) {
   const a = ACTIONS[action];
+  if (type === 'touch') return `<span class="key kb touch${big ? ' big' : ''}">${TOUCH[action] || a.kb}</span>`;
   if (type === 'kb') return `<span class="key kb${big ? ' big' : ''}">${a.kb}</span>`;
   const t = PAD[type] ? type : 'xbox';
   const lbl = PAD[t][a.pad];
